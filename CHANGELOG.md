@@ -1,5 +1,98 @@
 # Changelog
 
+## 1.9.1
+- Power-off sound: hold the PWR lamp (or let the sleep timer run out) and the deck switches off with the new sound; tap the card to power on again.
+- Landscape: a bigger digits-only display in the left corner, LIB under it.
+
+## 1.9.0
+- Horizontal mode is the classic viewing layout again: big disc on the right, a small digits-only display and LIB in the left corner, and a fading bar of plain buttons (transport, CUE, FX, LOOP) with no encoders. A tap wakes the bar. The sliding lid now works inside it too.
+
+## 1.8.0
+- Horizontal mode is now a space mode: a huge disc under its sliding lid fills the screen (cropped by the edges), the display stays faintly lit, and a tap brings up the controls on frosted glass; they fall asleep after a few seconds. Lid, scratching, library, tour and sounds all work.
+
+## 1.7.0
+- Horizontal mode is the same player now: the whole chassis on a wide stage, controls on the left, disc under the sliding lid on the right. Lid, lamps, tour, library, sounds and scratching all work in landscape. The old fading-keys viewing mode is gone.
+
+## 1.6.1
+- FILTER and CRUSH knobs click into their default position like VARISPEED does.
+
+## 1.6.0
+- New sound set: lid open and close, disc load and eject, motor spin, key clicks, library open and close, knob detent and effect switch tick.
+- Sounds that repeat now pick one of several takes at random (load, spin, key clicks, detent).
+- The lid sound is lined up so its stop lands exactly when the lid arrives.
+
+## 1.5.3
+- New power-on sound.
+
+## 1.5.2
+- Lamps: FILTER and CRUSH on-lamps over the knobs (tap a lamp to switch the effect), DISC lamp (steady: disc in and lid closed, blinking: lid open), PWR lamp.
+
+## 1.5.1
+- Bigger disc (scale 1.16) and a matching lid window; smaller grip button on the lid.
+
+## 1.5.0
+- The row under the lid is gone: HELP, JOG, IRIS, CRUSH and FILTER moved into the library (LIB > SET / HELP). Knobs and keys moved up to use the space.
+- First-run step-by-step tour (9 cards with a spotlight, English and Russian); LIB > TOUR repeats it.
+- HELP is now started from LIB and left with an EXIT HELP button.
+
+## 1.4.4
+- Lid sound: scrape along the rails, then a soft thud and latch tick when it closes (lighter stop when it opens). Follows the click setting.
+- Lid parking slot is now light, not a black hole.
+
+## 1.4.3
+- Lid is now a slider: it moves right/left on chassis rails and parks in a slot at the right edge (no more flip, no hinges, never disappears).
+- Ribbed grip on the lid, tap toggles it, state is remembered.
+
+## 1.4.2
+- The display moved up to the top; HELP, JOG, IRIS and the CRUSH / FILTER switches moved under the lid. The lid no longer opens over the controls.
+- Hinges are real: two brackets with screws on the body, and two knuckles on the lid.
+- The lid has an inside: a gasket ring around the window, ribs, standoff screws and a latch. It follows the finger in 3D and flips over to show it.
+
+## 1.4.0
+- Lid: a frosted glass plate with a clear window and two chrome clamps covers the disc, edge to edge. Swipe it up to take it off, swipe the hinge down to put it back. While it is closed the disc, jog and ring cues are out of reach. The state is remembered.
+- VARISPEED is now an encoder in the knob row next to FILTER and CRUSH, with a click at zero. The fader is gone.
+- A bigger disc, centred; the display and the function row moved to make room.
+
+## 1.2.0
+- Sleep timer: tap the track number on the display to cycle OFF, 15, 30 and 60 minutes. The remaining time shows on the display, the sound fades over the last 15 seconds and the disc stops.
+- Disc history: each disc counts its plays (20 s or more) and hours, printed on the label as PLAYS n · x H.
+
+## 1.1.7
+- Tips: an empty deck rotates NO DISC with short hints; the first three discs add two tips after the table of contents (set a cue on the ring, change the play mode).
+- Code tidy: dead variables removed, stale comments fixed. Screenshots and README refreshed.
+
+## 1.1.6
+- Display with manners: messages type themselves in, waiting messages (READING, DECODING) keep a blinking block cursor, NO DISC pulses TAP LIB.
+- Haptic tick on key presses and when the varispeed fader snaps to centre (follows the CLICKS setting; vibrate where supported, otherwise the iOS switch trick).
+
+## 1.1.5
+- The red square is gone from the panel and the app icon (a plain pad ring takes its place on the icon).
+
+## 1.1.4
+- Key click is one fixed sound (no left/right alternation, no pitch jitter), so it no longer sounds doubled.
+
+## 1.1.3
+- Disc load, eject and spin clips go through a gentle high-pass and the load is a little quieter: less low-end rumble.
+
+## 1.1.2
+- A new disc is read: READING, then the table of contents (track count and total time) on the display.
+- Output limiter has a soft knee, so peaks round off instead of clipping.
+
+## 1.1.1
+- Function row slimmed to four wide buttons: CUE, LOOP, SYNC, LOCK. LOOP is one button: tap sets the in point, tap again sets the out and starts the loop, tap switches it off and on; hold without a loop is a loop roll, hold with a loop clears it.
+- Play mode (NORM, REP 1, REP ALL, SHUF) is changed by tapping its name at the top right of the display.
+
+## 1.1.0
+- One screen: the pad page, the page dots and the swipe between pages are gone. FX knobs sit centred under the disc, one row of functions (CUE, A, B, LOOP, SYNC, LOCK, MODE) and the transport below it.
+- Hot cues live on the ring around the disc: tap an empty spot to store a cue at the playhead, tap a mark to jump to it, hold a mark to clear it. Up to 8 marks. (Portrait only; landscape is a viewing mode.)
+- Beat jump removed; QUANTIZE stays on a long press of SYNC.
+
+## 1.0.49
+- Automix is gone (crossfade, next-disc prefetch, AUTOMIX lamps, MODE long-press). Changing disc is a plain change; nothing is decoded or analysed in the background for another disc.
+
+## 1.0.48
+- Tempo analysis of a new disc runs in smaller slices and pauses while a finger is on the screen, so changing speed no longer competes with it for the main thread.
+
 ## 1.0.47
 - If iOS parks the audio engine (call, notification, route change) the player now wakes it again by itself, and any touch does too; a TAP TO RESUME message shows if it stays parked. This is the likely cause of a frozen disc with no sound.
 
