@@ -1661,15 +1661,21 @@ function lidBuild() {
   lidPlate.innerHTML = '<svg class="lf" viewBox="0 0 ' + LPW + ' ' + LPH + '"><defs>'
     + '<linearGradient id="lpc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + '#fdfdfe' + '"/><stop offset=".5" stop-color="' + '#b7bcc4' + '"/><stop offset="1" stop-color="' + '#868c95' + '"/></linearGradient>'
     + '<linearGradient id="lpg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + '#fbfcfd' + '" stop-opacity="' + .9 + '"/><stop offset=".5" stop-color="' + '#e9edf1' + '" stop-opacity="' + .82 + '"/><stop offset="1" stop-color="' + '#d4dae1' + '" stop-opacity="' + .88 + '"/></linearGradient>'
-    + '<linearGradient id="lps" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".5" stop-color="#fff" stop-opacity=".05"/><stop offset="1" stop-color="#fff" stop-opacity=".2"/></linearGradient>'
+    + '<linearGradient id="lps" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".46"/><stop offset=".5" stop-color="#fff" stop-opacity=".05"/><stop offset="1" stop-color="#fff" stop-opacity=".2"/></linearGradient>'
+    + '<clipPath id="lpf"><path d="' + rr + '"/></clipPath><linearGradient id="lpk" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".46"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><filter id="lpq" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="7"/></filter>'
     + '<clipPath id="lpa"><circle cx="' + c + '" cy="' + ay + '" r="' + LAP + '"/></clipPath><filter id="lpb"><feGaussianBlur stdDeviation="2.4"/></filter></defs>'
     + '<path d="' + rr + ' ' + circ(LAP) + '" fill-rule="evenodd" fill="url(#lpg)"/>'
     + '<path d="' + rr + '" fill="none" stroke="#fff" stroke-opacity="' + .95 + '" stroke-width="2" transform="translate(0 1)"/><path d="' + rr + '" fill="none" stroke="' + '#8d939c' + '" stroke-opacity=".9" stroke-width="1.2"/>'
     + '<circle cx="' + c + '" cy="' + ay + '" r="' + LAP + '" fill="none" stroke="' + '#7e848d' + '" stroke-opacity=".9" stroke-width="2.4"/><circle cx="' + c + '" cy="' + ay + '" r="' + (LAP + 3) + '" fill="none" stroke="' + '#fff' + '" stroke-opacity="' + .9 + '" stroke-width="2"/>'
-    + '<circle cx="' + c + '" cy="' + ay + '" r="' + LAP + '" fill="#cfd8e4" fill-opacity=".07"/>' + sheen + grip
+    + '<circle cx="' + c + '" cy="' + ay + '" r="' + LAP + '" fill="#cfd8e4" fill-opacity=".07"/>' + '<g clip-path="url(#lpf)" pointer-events="none"><g class="lsh"><path d="M' + (LPW * .62) + ',-10L' + (LPW * .8) + ',-10L' + (LPW * .38) + ',' + (LPH + 10) + 'L' + (LPW * .2) + ',' + (LPH + 10) + 'Z" fill="url(#lpk)" filter="url(#lpq)"/><path d="M' + (LPW * .86) + ',-10L' + (LPW * 1.0) + ',-10L' + (LPW * .58) + ',' + (LPH + 10) + 'L' + (LPW * .44) + ',' + (LPH + 10) + 'Z" fill="#8e9bb0" fill-opacity=".05" filter="url(#lpq)"/></g></g>' + grip
     + '<text x="' + (LPW - 40) + '" y="' + (LPH - 16) + '" text-anchor="end" font-family="' + 'ui-monospace,Menlo,monospace' + '" font-size="' + 8 + '" font-weight="700" letter-spacing="' + 2 + '" fill="' + '#6a7079' + '" fill-opacity="' + .8 + '">' + 'IRIDESCENT  GLASS LID' + '</text></svg>';
 }
 lidBuild();
+/* the gloss is alive: it slides against the lid as it moves and follows the tilt of the phone (the mouse on a computer) */
+const lsh = lidPlate.querySelector('.lsh'); let lshL = 0, lshT = 0;
+function lshApply() { lsh.style.transition = lidPlate.style.transition || 'none'; lsh.style.transform = 'translateX(' + (lshL + lshT).toFixed(1) + 'px)'; }
+window.addEventListener('deviceorientation', e => { if (e.gamma == null) return; lshT = clamp(e.gamma, -30, 30) * 3.6; lshApply(); });
+if (matchMedia('(hover:hover)').matches) window.addEventListener('pointermove', e => { lshT = (e.clientX / innerWidth - .5) * 220; lshApply(); });
 let OPENX = 466, WK = 1, lidSlot = null; const LTOP = JY - LPH / 2;
 {   // the chassis built for it: two rails, a dark parking slot on the right, a chrome lip
   const rail = (y, up) => el('lidrail', chassis, 'left:0;top:' + y + 'px;width:' + LPW + 'px;height:9px;' + (up ? 'border-radius:0 0 3px 3px' : 'border-radius:3px 3px 0 0'));
@@ -1703,7 +1709,7 @@ function lidSnd(closing) {
   } catch (e) { /* ignore */ }
 }
 function lidSlotFit(right) { if (lidSlot) { lidSlot.style.left = (OPENX - 6) + 'px'; lidSlot.style.width = Math.max(10, right - (OPENX - 6)) + 'px'; } }
-const lidTr = x => 'translateX(' + x + 'px)';
+const lidTr = x => { lshL = -x * .5; lshApply(); return 'translateX(' + x + 'px)'; };
 let lidX = LID.closed ? 0 : OPENX;
 function lidSet(closed, anim) {
   LID.closed = closed; S.lid = closed ? 0 : 1; save();
@@ -2327,7 +2333,7 @@ function splash() {
 { let lt = 0; document.addEventListener('touchend', e => { const n = Date.now(); if (n - lt < 400 && e.cancelable && !(e.target.closest && e.target.closest('input,textarea,select,#lbed,.lk'))) e.preventDefault(); lt = n; }, { passive: false });
   ['gesturestart', 'gesturechange', 'gestureend', 'dblclick'].forEach(t => document.addEventListener(t, e => { if (e.cancelable) e.preventDefault(); }, { passive: false })); }
 document.addEventListener('pointerdown', () => { if (ctx && ctx.state !== 'running') ctx.resume().catch(() => { /* ignore */ }); }, true);   // any touch wakes a parked audio engine
-pwr.addEventListener('pointerdown', e => { e.preventDefault(); initAudio(); ctx.resume(); pwrSnd(0); pwr.classList.add('gone'); setTimeout(() => { pwr.style.display = 'none'; }, 400); splash(); });
+pwr.addEventListener('pointerdown', e => { e.preventDefault(); try { if (window.DeviceOrientationEvent && DeviceOrientationEvent.requestPermission) DeviceOrientationEvent.requestPermission().catch(() => { }); } catch (_) { } initAudio(); ctx.resume(); pwrSnd(0); pwr.classList.add('gone'); setTimeout(() => { pwr.style.display = 'none'; }, 400); splash(); });
 
 /* power off: the off sound, the deck stops and the TAP TO POWER ON card comes back (long-press the PWR lamp, or the sleep timer runs out) */
 function powerOff() {

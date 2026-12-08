@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.9.3
+- The lid gloss is alive: a single soft highlight that slides as the lid moves and follows the tilt of the phone (the mouse on a computer). The old static sheen is gone.
+
+## 1.9.2
+- A soft diagonal gloss on the glass of the lid.
+
 ## 1.9.1
 - Power-off sound: hold the PWR lamp (or let the sleep timer run out) and the deck switches off with the new sound; tap the card to power on again.
 - Landscape: a bigger digits-only display in the left corner, LIB under it.
