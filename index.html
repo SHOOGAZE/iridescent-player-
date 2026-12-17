@@ -247,6 +247,8 @@ html.land #tour,html.land .helpx{display:none!important}
 #lbed::before,#lbed::after{content:"";flex:1 0 0}   /* centre the whole editor; the spacers collapse when it is tall */
 #lbed .ac{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
 #lbed .ac .lb{padding:18px 6px;font-size:14px}
+#lbed .dr .lb{padding:14px 6px;line-height:1.4}
+#lbed .dr .lb small{display:block;margin-top:4px;font-size:10px;letter-spacing:.14em;opacity:.7}
 html.land #lbed{display:none;flex-direction:row;align-items:center;justify-content:center;gap:22px;padding:14px 24px;overflow:auto}
 html.land #lib.ed #lbed{display:flex}
 html.land #lbed::before,html.land #lbed::after{display:none}
@@ -905,8 +907,8 @@ function scrTick(dt, vel) {
   const dir = Math.abs(SCR.rate) < .03 ? 0 : (SCR.rate > 0 ? 1 : -1), nd = SCR.node, sr = SCR.buf.sampleRate;
   if (!dir) { if (nd) scrStop(); }
   else if (!nd || nd.dir !== dir || SCR.restart || (nd.w && (vel !== null || SCR.search)) || (dir < 0 && SCR.rev && SCR.pos * sr < SCR.rev.w0 + sr * .15)) { SCR.restart = false; scrStart(dir); }
-  else nd.s.playbackRate.setTargetAtTime(Math.abs(SCR.rate), ctx.currentTime, .008);
-  SCR.ng.gain.setTargetAtTime(Math.min(.03, Math.abs(SCR.rate) * .014) * (dir ? 1 : 0), ctx.currentTime, .015);
+  else { const r = Math.abs(SCR.rate); if (nd.lr === undefined || Math.abs(r - nd.lr) > .0006) { nd.lr = r; nd.s.playbackRate.value = r; } }   // plain value, only when it really moved: the rate is already smoothed above, and a stream of setTarget events every frame made iOS drop the sound
+  { const ng = Math.min(.03, Math.abs(SCR.rate) * .014) * (dir ? 1 : 0); if (SCR.lng === undefined || Math.abs(ng - SCR.lng) > .0002) { SCR.lng = ng; SCR.ng.gain.setTargetAtTime(ng, ctx.currentTime, .015); } }
   if (SCR.hand) { if ((jog.on && !jog.bend) || SCR.search || !SCR.wasPlaying || SCR.motor <= 0) handAbort(); else handCheck(); if (!SCR.active) return; }
   if (vel === null && !SCR.search && !SCR.hand && SCR.wasPlaying && stayBuf()) {   // stay on the buffer: varispeed is just the node's playbackRate
     if (SCR.pos >= dur - .06) { trackEnd(); return; }
@@ -1274,9 +1276,9 @@ function labelInner(d) {
         if (it.cur) o += '<rect x="' + (144 - hw - 3) + '" y="' + (y - 7.6) + '" width="' + (2 * hw + 6) + '" height="10" rx="2" fill="' + ac + '" opacity=".14"/>';
         o += tx(144 - hw, y, String(w0 + i + 1).padStart(2, '0'), 6.4, MONO, 700, ac, 'start') + tx(144 - hw + 15, y, String(it.a || '').slice(0, 40), 6.4, MONO, it.cur ? 700 : 500, it.cur ? INK : INK2, 'start', 2 * hw - 54) + tx(144 + hw, y, tmv, 6.4, MONO, 600, INK2, 'end');
       });
-    } else if (d.tpl === 9) {   // art: the cover of the file fills the disc under a thin veil, no print
-      o += '<defs><clipPath id="ca' + aid + '"><circle cx="144" cy="144" r="133"/></clipPath><radialGradient id="va' + aid + '"><stop offset=".25" stop-color="#fff" stop-opacity=".0"/><stop offset="1" stop-color="#fff" stop-opacity=".2"/></radialGradient></defs>'
-        + '<image href="' + d.art + '" x="11" y="11" width="266" height="266" preserveAspectRatio="xMidYMid slice" clip-path="url(#ca' + aid + ')"/><circle cx="144" cy="144" r="133" fill="url(#va' + aid + ')"/><circle cx="144" cy="144" r="126" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width=".6"/>';
+    } else if (d.tpl === 9) {   // art: the cover of the file fills the disc under a thin veil, no print (a pattern-filled circle instead of a clipped image: Safari drew the clip as a ragged polygon while the disc turned)
+      o += '<defs><pattern id="pa' + aid + '" patternUnits="userSpaceOnUse" x="11" y="11" width="266" height="266"><image href="' + d.art + '" x="0" y="0" width="266" height="266" preserveAspectRatio="xMidYMid slice"/></pattern><radialGradient id="va' + aid + '"><stop offset=".25" stop-color="#fff" stop-opacity=".0"/><stop offset="1" stop-color="#fff" stop-opacity=".2"/></radialGradient></defs>'
+        + '<circle cx="144" cy="144" r="133" fill="url(#pa' + aid + ')"/><circle cx="144" cy="144" r="133" fill="url(#va' + aid + ')"/><circle cx="144" cy="144" r="126" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width=".6"/>';
     } else if (d.tpl === 8) {   // blank: no print, only a fine rim line and a stacking ring
       o += '<circle cx="144" cy="144" r="126" fill="none" stroke="' + INK2 + '" stroke-width=".7" opacity=".45"/><circle cx="144" cy="144" r="60" fill="none" stroke="' + INK2 + '" stroke-width=".6" opacity=".35"/><path d="M144,12 v9" stroke="' + INK2 + '" stroke-width=".8" opacity=".6"/>';
     } else {                    // mixtape: written by hand, almost nothing printed
@@ -1667,15 +1669,18 @@ function lidBuild() {
     + '<path d="' + rr + ' ' + circ(LAP) + '" fill-rule="evenodd" fill="url(#lpg)"/>'
     + '<path d="' + rr + '" fill="none" stroke="#fff" stroke-opacity="' + .95 + '" stroke-width="2" transform="translate(0 1)"/><path d="' + rr + '" fill="none" stroke="' + '#8d939c' + '" stroke-opacity=".9" stroke-width="1.2"/>'
     + '<circle cx="' + c + '" cy="' + ay + '" r="' + LAP + '" fill="none" stroke="' + '#7e848d' + '" stroke-opacity=".9" stroke-width="2.4"/><circle cx="' + c + '" cy="' + ay + '" r="' + (LAP + 3) + '" fill="none" stroke="' + '#fff' + '" stroke-opacity="' + .9 + '" stroke-width="2"/>'
-    + '<circle cx="' + c + '" cy="' + ay + '" r="' + LAP + '" fill="#cfd8e4" fill-opacity=".07"/>' + '<g clip-path="url(#lpf)" pointer-events="none"><g class="lsh"><path d="M' + (LPW * .62) + ',-10L' + (LPW * .8) + ',-10L' + (LPW * .38) + ',' + (LPH + 10) + 'L' + (LPW * .2) + ',' + (LPH + 10) + 'Z" fill="url(#lpk)" filter="url(#lpq)"/><path d="M' + (LPW * .86) + ',-10L' + (LPW * 1.0) + ',-10L' + (LPW * .58) + ',' + (LPH + 10) + 'L' + (LPW * .44) + ',' + (LPH + 10) + 'Z" fill="#8e9bb0" fill-opacity=".05" filter="url(#lpq)"/></g></g>' + grip
+    + '<circle cx="' + c + '" cy="' + ay + '" r="' + LAP + '" fill="#cfd8e4" fill-opacity=".07"/>' + '<g clip-path="url(#lpf)" pointer-events="none"><g class="lsh"><path d="M' + (LPW * .62) + ',-10L' + (LPW * .8) + ',-10L' + (LPW * .38) + ',' + (LPH + 10) + 'L' + (LPW * .2) + ',' + (LPH + 10) + 'Z" fill="url(#lpk)"/><path d="M' + (LPW * .86) + ',-10L' + (LPW * 1.0) + ',-10L' + (LPW * .58) + ',' + (LPH + 10) + 'L' + (LPW * .44) + ',' + (LPH + 10) + 'Z" fill="#8e9bb0" fill-opacity=".05"/></g></g>' + grip
     + '<text x="' + (LPW - 40) + '" y="' + (LPH - 16) + '" text-anchor="end" font-family="' + 'ui-monospace,Menlo,monospace' + '" font-size="' + 8 + '" font-weight="700" letter-spacing="' + 2 + '" fill="' + '#6a7079' + '" fill-opacity="' + .8 + '">' + 'IRIDESCENT  GLASS LID' + '</text></svg>';
 }
 lidBuild();
 /* the gloss is alive: it slides against the lid as it moves and follows the tilt of the phone (the mouse on a computer) */
-const lsh = lidPlate.querySelector('.lsh'); let lshL = 0, lshT = 0;
-function lshApply() { lsh.style.transition = lidPlate.style.transition || 'none'; lsh.style.transform = 'translateX(' + (lshL + lshT).toFixed(1) + 'px)'; }
-window.addEventListener('deviceorientation', e => { if (e.gamma == null) return; lshT = clamp(e.gamma, -30, 30) * 3.6; lshApply(); });
-if (matchMedia('(hover:hover)').matches) window.addEventListener('pointermove', e => { lshT = (e.clientX / innerWidth - .5) * 220; lshApply(); });
+const lsh = lidPlate.querySelector('.lsh'); let lshL = 0, lshT = 0, lshQ = 0, lshX = 1e9;
+if (S.gl === undefined) S.gl = 1;   // gloss: 1 live (lid + tilt), 2 lite (lid only), 0 off
+function lshApply() { if (lshQ) return; lshQ = requestAnimationFrame(() => { lshQ = 0; const x = Math.round((lshL + (S.gl === 1 ? lshT : 0)) * 2) / 2; if (x === lshX) return; lshX = x; lsh.style.transition = lidPlate.style.transition || 'none'; lsh.style.transform = 'translateX(' + x + 'px)'; }); }
+function glossSet() { lsh.parentNode.style.display = S.gl === 0 ? 'none' : ''; lshX = 1e9; lshApply(); }
+window.addEventListener('deviceorientation', e => { if (S.gl !== 1 || e.gamma == null) return; lshT = clamp(e.gamma, -30, 30) * 3.6; lshApply(); });
+if (matchMedia('(hover:hover)').matches) window.addEventListener('pointermove', e => { if (S.gl !== 1) return; lshT = (e.clientX / innerWidth - .5) * 220; lshApply(); });
+glossSet();
 let OPENX = 466, WK = 1, lidSlot = null; const LTOP = JY - LPH / 2;
 {   // the chassis built for it: two rails, a dark parking slot on the right, a chrome lip
   const rail = (y, up) => el('lidrail', chassis, 'left:0;top:' + y + 'px;width:' + LPW + 'px;height:9px;' + (up ? 'border-radius:0 0 3px 3px' : 'border-radius:3px 3px 0 0'));
@@ -2143,12 +2148,11 @@ function drawDisplay0(now) {
     if (bs && eb && t.conf < 4) bs += '?';   // low confidence: the grid may be wrong, tap it in
     if (bs) text(bs, 42, 0, eb ? 1 : .4);
     const fl = (S.sync ? ' S' : '') + (S.q ? ' Q' : ''); if (fl && eb) text(fl.trim(), 42 + width(bs) + 6, 0, 1); }
-  const md = MODES[S.mode]; text(md, COLS - width(md), 0, S.mode ? 1 : .45);
+  if (S.mode) { const md = MODES[S.mode]; text(md, COLS - width(md), 0, 1); }   // NORM stays dark; the corner still taps through the modes
   text(S.tmode && dur ? '-' + fmt(dur - pos) : fmt(pos), 0, 9, 1);
   const vr = (SCR.active ? SCR.rate - 1 : baseRate() * nudge - 1) * 100, vs = (vr >= -.05 ? '+' : '-') + Math.abs(vr).toFixed(1) + '%';
   text(vs, COLS - width(vs) - 12, 9, .9);
   if (sleepAt) text('SLP ' + Math.max(1, Math.ceil((sleepAt - now) / 60000)) + 'M', 44, 9, .8);
-  drawMeter(now);
   if (helpOn) {
     text(helpName, 0, 17, 1);
     const wd = width(helpDesc), cyc = wd + 40, off = Math.max(0, Math.floor((now - helpAt - 700) / 55)) % cyc;
@@ -2229,15 +2233,15 @@ hit.addEventListener('pointercancel', () => { wdrag = false; clearTimeout(bpmTo)
 
 /* ================= library sheet ================= */
 const libEl = el('', chassis, ''); libEl.id = 'lib';
-libEl.innerHTML = '<div class="lh"><div class="lt">LIBRARY</div><div class="lb" data-a="add">ADD</div><div class="lb" data-a="goto">#</div><div class="lb" data-a="label">LABEL</div><div class="lb" data-a="demo">DEMO</div><div class="lb" data-a="clear">CLEAR</div><div class="lb done" data-a="done">DONE</div></div><div class="lq"><div class="lb" data-a="set">SET</div><div class="lb" data-a="tour">TOUR</div><div class="lb" data-a="helpm">HELP</div></div><div class="ll"></div><div class="lk"><div class="lkd">TRACK --</div><div class="lkp"><div class="lb" data-a="k1">1</div><div class="lb" data-a="k2">2</div><div class="lb" data-a="k3">3</div><div class="lb" data-a="k4">4</div><div class="lb" data-a="k5">5</div><div class="lb" data-a="k6">6</div><div class="lb" data-a="k7">7</div><div class="lb" data-a="k8">8</div><div class="lb" data-a="k9">9</div><div class="lb" data-a="kc">C</div><div class="lb" data-a="k0">0</div><div class="lb done" data-a="kgo">GO</div></div></div>';
-libEl.insertAdjacentHTML('beforeend','<div id="lset"><div class="lt">SETTINGS</div><div class="sg"><div class="lb" data-a="sj"></div><div class="lb" data-a="si"></div><div class="lb" data-a="sd"></div><div class="lb" data-a="sl"></div><div class="lb" data-a="sc"></div><div class="lb" data-a="sf"></div></div><div class="sn">JOG  TOUCH THE DISC TO SCRATCH<br>IRIS  RAINBOW SHEEN ON THE CLEAR DISC<br>DISC  CLEAR OR WHITE<br>CRUSH  FILTER  THE TWO EFFECT STAGES  KNOBS ON THE PANEL SET THE AMOUNT</div><div class="lb done" data-a="sdone" style="margin-top:auto;text-align:center;padding:16px">BACK</div></div>');
-const lset = libEl.querySelector('#lset');
+libEl.innerHTML = '<div class="lh"><div class="lt">LIBRARY</div><div class="lb" data-a="add">ADD</div><div class="lb" data-a="goto">#</div><div class="lb" data-a="label">DISC</div><div class="lb" data-a="demo">DEMO</div><div class="lb" data-a="clear">CLEAR</div><div class="lb done" data-a="done">DONE</div></div><div class="lq"><div class="lb" data-a="set">SET</div><div class="lb" data-a="tour">TOUR</div><div class="lb" data-a="helpm">HELP</div></div><div class="ll"></div><div class="lk"><div class="lkd">TRACK --</div><div class="lkp"><div class="lb" data-a="k1">1</div><div class="lb" data-a="k2">2</div><div class="lb" data-a="k3">3</div><div class="lb" data-a="k4">4</div><div class="lb" data-a="k5">5</div><div class="lb" data-a="k6">6</div><div class="lb" data-a="k7">7</div><div class="lb" data-a="k8">8</div><div class="lb" data-a="k9">9</div><div class="lb" data-a="kc">C</div><div class="lb" data-a="k0">0</div><div class="lb done" data-a="kgo">GO</div></div></div>';
+libEl.insertAdjacentHTML('beforeend','<div id="lset"><div class="lt">SETTINGS</div><div class="sg"><div class="lb" data-a="sj"></div><div class="lb" data-a="sl"></div><div class="lb" data-a="sc"></div><div class="lb" data-a="sf"></div><div class="lb" data-a="sg"></div></div><div class="sn">JOG  TOUCH THE DISC TO SCRATCH<br>CRUSH  FILTER  THE TWO EFFECT STAGES  KNOBS ON THE PANEL SET THE AMOUNT<br>GLOSS  LID HIGHLIGHT: LIVE FOLLOWS THE TILT, LITE ONLY THE LID, OFF IS THE LIGHTEST</div><div class="lb done" data-a="sdone" style="margin-top:auto;text-align:center;padding:16px">BACK</div></div>');
+const lset = libEl;
 function setPaint() {
   const on = v => v ? 'ON' : 'OFF', q = (a, b, v) => a + '<small>' + v + '</small>';
-  const m = { sj: ['JOG', S.jm === 2 ? 'OFF' : 'SCRATCH', S.jm !== 2], si: ['IRIS', on(S.iris), !!S.iris], sd: ['DISC', S.dsk ? 'WHITE' : 'CLEAR', false], sl: ['LANGUAGE', helpLang === 'ru' ? 'РУССКИЙ' : 'ENGLISH', false], sc: ['CRUSH', on(S.fxCrush), !!S.fxCrush], sf: ['FILTER', on(S.fxFilt), !!S.fxFilt] };
+  const m = { sj: ['JOG', S.jm === 2 ? 'OFF' : 'SCRATCH', S.jm !== 2], si: ['IRIS', on(S.iris), !!S.iris], sd: ['DISC', S.dsk ? 'WHITE' : 'CLEAR', !!S.dsk], sl: ['LANGUAGE', helpLang === 'ru' ? 'РУССКИЙ' : 'ENGLISH', false], sc: ['CRUSH', on(S.fxCrush), !!S.fxCrush], sf: ['FILTER', on(S.fxFilt), !!S.fxFilt], sg: ['GLOSS', ['OFF', 'LIVE', 'LITE'][S.gl], S.gl === 1] };
   Object.keys(m).forEach(k => { const b = lset.querySelector('[data-a=' + k + ']'); b.innerHTML = q(m[k][0], 0, m[k][1]); b.classList.toggle('done', m[k][2]); });
 }
-libEl.insertAdjacentHTML('beforeend','<div id="lbed"><div class="lt">DISC LABEL</div><div class="pv"><div class="cdrot"><svg class="lbl" viewBox="0 0 288 288"></svg></div><div class="cdhole"></div></div><div class="fl"><div><label>LINE 1</label><input data-f="a" maxlength="60" autocomplete="off"></div><div><label>LINE 2</label><input data-f="b" maxlength="40" autocomplete="off"></div><div><label>NOTE (HANDWRITTEN)</label><input data-f="n" maxlength="40" autocomplete="off"></div></div><div class="rc"><div><label>STYLE</label><div class="tp"><div class="lb" data-t="-1">AUTO</div><div class="lb" data-t="0">A</div><div class="lb" data-t="1">B</div><div class="lb" data-t="2">C</div><div class="lb" data-t="3">D</div><div class="lb" data-t="4">E</div><div class="lb" data-t="5">F</div><div class="lb" data-t="6">G</div><div class="lb" data-t="7">H</div><div class="lb" data-t="10">I</div><div class="lb" data-t="8">BLANK</div><div class="lb" data-t="9">ART</div></div></div><div class="ac"><div class="lb" data-a="lreset">RESET</div><div class="lb done" data-a="ldone">OK</div></div></div></div>');
+libEl.insertAdjacentHTML('beforeend','<div id="lbed"><div class="lt">DISC</div><div class="pv"><div class="cdrot"><svg class="lbl" viewBox="0 0 288 288"></svg></div><div class="cdhole"></div></div><div class="fl"><div><label>LINE 1</label><input data-f="a" maxlength="60" autocomplete="off"></div><div><label>LINE 2</label><input data-f="b" maxlength="40" autocomplete="off"></div><div><label>NOTE (HANDWRITTEN)</label><input data-f="n" maxlength="40" autocomplete="off"></div></div><div class="rc"><div><label>DISC  CLEAR OR WHITE  ·  RAINBOW IRIS</label><div class="ac dr"><div class="lb" data-a="sd"></div><div class="lb" data-a="si"></div></div></div><div><label>LABEL STYLE</label><div class="tp"><div class="lb" data-t="-1">AUTO</div><div class="lb" data-t="0">A</div><div class="lb" data-t="1">B</div><div class="lb" data-t="2">C</div><div class="lb" data-t="3">D</div><div class="lb" data-t="4">E</div><div class="lb" data-t="5">F</div><div class="lb" data-t="6">G</div><div class="lb" data-t="7">H</div><div class="lb" data-t="10">I</div><div class="lb" data-t="8">BLANK</div><div class="lb" data-t="9">ART</div></div></div><div class="ac"><div class="lb" data-a="lreset">RESET</div><div class="lb done" data-a="ldone">OK</div></div></div></div>');
 const lbed = libEl.querySelector('#lbed'), lbPv = lbed.querySelector('svg.lbl'), lbPvRot = lbed.querySelector('.cdrot');
 let lbTrack = null;
 function lbPaint() {
@@ -2246,7 +2250,7 @@ function lbPaint() {
   lbed.querySelectorAll('input').forEach(i => { if (document.activeElement !== i) i.value = lbData(lbTrack)[i.dataset.f]; });
   lbed.querySelectorAll('[data-t]').forEach(b => b.classList.toggle('on', +b.dataset.t === (o.t == null ? -1 : o.t)));
 }
-function lbOpenEd() { const t = cur(); if (!t) { ui.msg('NO DISC', 1200); return; } lbTrack = t; libEl.classList.add('ed'); lbPaint(); }
+function lbOpenEd() { const t = cur(); if (!t) { ui.msg('NO DISC', 1200); return; } lbTrack = t; libEl.classList.add('ed'); lbPaint(); setPaint(); }
 function lbEdited() { const t = lbTrack; if (t === cur()) drawLabel(t); lbPaint(); }
 lbed.addEventListener('input', e => { const f = e.target.dataset.f; if (!f || !lbTrack) return; const o = Object.assign({}, lbAll()[lbTrack.key] || {}); o[f] = e.target.value; lbSave(lbTrack.key, o); lbEdited(); });
 lbed.addEventListener('click', e => {
@@ -2286,7 +2290,7 @@ libEl.addEventListener('click', e => {
     const k = a.dataset.a;
     if (k === 'set') { libEl.classList.add('st'); setPaint(); return; }
     if (k === 'sdone') { libEl.classList.remove('st'); return; }
-    if (k === 'sj') { togJog(); setPaint(); return; } if (k === 'si') { togIris(); setPaint(); return; } if (k === 'sd') { togDisc(); setPaint(); return; }
+    if (k === 'sg') { S.gl = (S.gl + 2) % 3; save(); glossSet(); setPaint(); ui.msg('GLOSS ' + ['OFF', 'LIVE', 'LITE'][S.gl]); return; } if (k === 'sj') { togJog(); setPaint(); return; } if (k === 'si') { togIris(); setPaint(); return; } if (k === 'sd') { togDisc(); setPaint(); return; }
     if (k === 'sl') { togLang(); setPaint(); return; } if (k === 'sc') { togFx('fxCrush', 'CRUSH'); setPaint(); return; } if (k === 'sf') { togFx('fxFilt', 'FILTER'); setPaint(); return; }
     if (k === 'helpm') { libEl.classList.remove('open', 'st'); setHelp(true); return; }
     if (k === 'tour') { libEl.classList.remove('open', 'st'); tourStart(); return; }

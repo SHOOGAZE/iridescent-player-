@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.9.10
+- Display cleaned up: the level meter is gone, and NORM is no longer shown (REP / SHUF still are; the corner still cycles modes).
+
+## 1.9.9
+- LIB > DISC (was LABEL): disc look in one place. CLEAR / WHITE and IRIS moved here from SET, next to the label styles and ART cover.
+
+## 1.9.8
+- Lid gloss lightened: blur filter removed, updates throttled to one per frame. New SET option GLOSS: LIVE (lid + tilt) / LITE (lid only) / OFF.
+
+## 1.9.7
+- Varispeed: the buffer engine no longer sends a playback-rate automation event on every frame (iOS dropped the sound while the pitch was moving); the rate is written only when it really changes.
+
+## 1.9.6
+- Fix (iPhone): a disc with cover art was clipped to a ragged polygon while spinning; the cover is now a circle filled with the picture.
+
+## 1.9.5
+- Disc cover (ART label) is back to how it was in 1.9.3: the cover under a thin veil, with the iris ring around it.
+
 ## 1.9.3
 - The lid gloss is alive: a single soft highlight that slides as the lid moves and follows the tilt of the phone (the mouse on a computer). The old static sheen is gone.
 
